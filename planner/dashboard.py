@@ -22,7 +22,7 @@ def _series(df: pd.DataFrame, model: str, origins: list[int], skus: list[str]) -
     return {s: [None if np.isnan(v) else round(float(v), 1) for v in row] for s, row in zip(skus, p.to_numpy())}
 
 
-def dashboard_payload(*, skus: pd.DataFrame, gb: pd.DataFrame, bt: pd.DataFrame, acc: pd.DataFrame, acc_family: pd.DataFrame, points: pd.DataFrame, head: dict, plan: pd.DataFrame, capacity: pd.DataFrame, health: pd.DataFrame, rolling: pd.DataFrame, coverage: pd.DataFrame, card: dict, weeks: np.ndarray) -> dict:
+def dashboard_payload(*, skus: pd.DataFrame, gb: pd.DataFrame, bt: pd.DataFrame, acc: pd.DataFrame, acc_family: pd.DataFrame, acc_sku: pd.DataFrame, points: pd.DataFrame, head: dict, plan: pd.DataFrame, capacity: pd.DataFrame, health: pd.DataFrame, rolling: pd.DataFrame, coverage: pd.DataFrame, card: dict, weeks: np.ndarray) -> dict:
     origins = sorted(gb[gb.actual.notna()].origin.unique().tolist())
     order = skus.sort_values(["family", "volume"], ascending=[True, False]).sku.tolist()
     actual = gb[gb.model == "mean"].pivot(index="sku", columns="origin", values="actual").reindex(index=order, columns=origins)
@@ -39,6 +39,7 @@ def dashboard_payload(*, skus: pd.DataFrame, gb: pd.DataFrame, bt: pd.DataFrame,
         "forecast": series,
         "accuracy": acc.round(4).to_dict("records"),
         "accuracy_family": acc_family.round(4).to_dict("records"),
+        "accuracy_sku": acc_sku.round(4).to_dict("records"),
         "points": points.round(4).to_dict("records"),
         "headline": {k: round(v, 4) for k, v in head.items()},
         "plan": plan[plan.recommended_order > 0].sort_values("hours", ascending=False).round(1).to_dict("records"),

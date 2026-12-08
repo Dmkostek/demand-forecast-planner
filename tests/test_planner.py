@@ -240,4 +240,9 @@ def test_full_pipeline_writes_every_output(tmp_path):
     data = json.loads(re.search(r"const D = (\{.*?\});\n", html, re.S).group(1))
     assert len(data["skus"]) == S.n_skus and set(data["actual"]) == {s["sku"] for s in data["skus"]}
     assert all(len(v) == len(data["origins"]) for v in data["actual"].values())
+    # the page can show the error of any single product against any model, so every pair must exist and be finite
+    per_sku = {(r["sku"], r["model"]): r["wape"] for r in data["accuracy_sku"]}
+    models = {r["model"] for r in data["accuracy"]}
+    assert set(per_sku) == {(s["sku"], m) for s in data["skus"] for m in models}
+    assert all(np.isfinite(w) for w in per_sku.values())
     assert (tmp_path / "docs/index.html").stat().st_size < 1_500_000

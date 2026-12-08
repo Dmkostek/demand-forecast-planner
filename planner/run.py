@@ -54,7 +54,7 @@ def run_pipeline(s: Settings, out: Path) -> dict:
     assert list(panel.sku) == list(sim.world.skus.sku), "warehouse and simulation disagree on product order"
     gb, trained = fc.rolling_forecasts(panel, s)
     bt = fc.backtest(panel, s, gb)
-    acc, acc_family = fc.accuracy_table(bt), fc.accuracy_table(bt, "family")
+    acc, acc_family, acc_sku = fc.accuracy_table(bt), fc.accuracy_table(bt, "family"), fc.accuracy_table(bt, "sku")
     acc.to_csv(res / "accuracy_by_model.csv", index=False, float_format="%.4f")
     acc_family.to_csv(res / "accuracy_by_family.csv", index=False, float_format="%.4f")
     coverage = quantile_coverage(gb, s.quantiles)
@@ -83,7 +83,7 @@ def run_pipeline(s: Settings, out: Path) -> dict:
     plots.service_vs_inventory(points, s.gut_cover_weeks, fig)
     plots.drift_monitor(rolling, health, fig)
     plots.quantile_calibration(coverage, fig)
-    payload = dashboard_payload(skus=skus, gb=gb, bt=bt, acc=acc, acc_family=acc_family, points=points, head=head, plan=plan, capacity=cap, health=health, rolling=rolling, coverage=coverage, card=card, weeks=panel.weeks)
+    payload = dashboard_payload(skus=skus, gb=gb, bt=bt, acc=acc, acc_family=acc_family, acc_sku=acc_sku, points=points, head=head, plan=plan, capacity=cap, health=health, rolling=rolling, coverage=coverage, card=card, weeks=panel.weeks)
     build_dashboard(payload, out / "docs" / "index.html")
 
     accm = acc.set_index("model")

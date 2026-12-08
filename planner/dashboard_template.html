@@ -24,6 +24,7 @@
   .dot { width:9px; height:9px; border-radius:50%; flex:none; }
   .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); margin:20px 0 8px; }
   .kpi { padding:6px 18px 6px 0; }
+  .note { font-size:13px; line-height:1.5; color:var(--faint); max-width:78ch; margin:2px 0 0; min-height:60px; }
   .kpi .l { font-size:12px; letter-spacing:.05em; text-transform:uppercase; color:var(--faint); }
   .kpi .v { font-size:26px; font-weight:650; letter-spacing:-.01em; }
   section { padding:34px 0 8px; border-top:1px solid var(--line); margin-top:26px; }
@@ -64,6 +65,7 @@
   <div class="frow"><span class="flabel">Compare</span><div class="chips" id="g-compare"></div></div>
 </div>
 <div class="kpis" id="kpis"></div>
+<p class="note" id="kpi-note"></p>
 
 <section>
   <h2>The forecast: what will we sell in the next four weeks?</h2>
@@ -73,7 +75,7 @@
 
 <section>
   <h2>Does it beat the alternatives?</h2>
-  <p class="dek">Forecast error as WAPE: total absolute error divided by total demand, so lower is better. Every model is judged only on weeks it had not seen when it made the forecast.</p>
+  <p class="dek">Forecast error as WAPE: total absolute error divided by total demand, so lower is better. Every model is judged only on weeks it had not seen when it made the forecast. Bars show the selected family; the dark diamond shows the selected product.</p>
   <div class="two">
     <div><h3 id="t-acc">Forecast error, selected family</h3><div id="c-acc" class="chart"></div></div>
     <div><h3>All products</h3><div class="scroll"><table id="t-all"></table></div></div>
@@ -158,10 +160,24 @@ function renderHeadline() {
   t += hl.alert ? `Monitoring flags this family: ${hl.action.toLowerCase()}.` : 'Monitoring shows no alert for this family.';
   $('headline').textContent = t;
 }
+const accOfSku = (sku, model) => D.accuracy_sku.find(r => r.sku === sku && r.model === model);
+const lowerHigher = r => pct(Math.abs(r), 0) + (r >= 0 ? ' lower' : ' higher');
 function renderKpis() {
-  const gb = accOf(S.family, 'gradient_boosting'), bb = bestBaseline(S.family), hl = health(S.family);
-  const cards = [[gb.wape.toFixed(3), 'Model error (WAPE)'], [bb.wape.toFixed(3), 'Best simple alternative'], [pct(1 - gb.wape / bb.wape, 0) + ' lower', 'Improvement'], [(hl.recent_bias >= 0 ? '+' : '') + pct(hl.recent_bias), 'Recent bias'], [(hl.demand_shift >= 0 ? '+' : '') + pct(hl.demand_shift, 0), 'Demand shift'], [hl.alert ? 'Alert' : 'OK', 'Monitoring']];
+  const fgb = accOf(S.family, 'gradient_boosting'), fbb = bestBaseline(S.family), hl = health(S.family);
+  // the simple alternative is the method that was best for the whole family, so it is a choice that could be made in advance
+  const pgb = accOfSku(S.sku, 'gradient_boosting'), pbb = accOfSku(S.sku, fbb.model), famN = skusOf(S.family).length;
+  const cards = [
+    [pgb.wape.toFixed(3), `${S.sku} model error (WAPE)`],
+    [pbb.wape.toFixed(3), `${S.sku} ${MODELS[fbb.model][0].toLowerCase()}`],
+    [lowerHigher(1 - pgb.wape / pbb.wape), `${S.sku} vs alternative`],
+    [fgb.wape.toFixed(3), 'Family model error'],
+    [lowerHigher(1 - fgb.wape / fbb.wape), 'Family vs best alternative'],
+    [(hl.recent_bias >= 0 ? '+' : '') + pct(hl.recent_bias), 'Family recent bias'],
+    [(hl.demand_shift >= 0 ? '+' : '') + pct(hl.demand_shift, 0), 'Family demand shift'],
+    [hl.alert ? 'Alert' : 'OK', 'Family monitoring'],
+  ];
   $('kpis').innerHTML = cards.map(([v, l]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('');
+  $('kpi-note').textContent = `The first three figures are for ${S.sku} alone, from its ${pgb.forecasts} four-week forecasts, compared with ${MODELS[fbb.model][0].toLowerCase()}, the best simple method for ${S.family}. A single product has few forecasts, so its error moves around more than the family's (${famN} products, ${int.format(fgb.forecasts)} forecasts). The family figures do not change when you pick another product.`;
 }
 function renderForecast() {
   const x = D.origin_dates, sku = S.sku, f = D.forecast;
@@ -176,8 +192,11 @@ function renderForecast() {
 function renderAccuracy() {
   const rows = D.accuracy_family.filter(r => r.family === S.family).sort((a, b) => b.wape - a.wape);
   $('t-acc').textContent = `Forecast error, ${S.family}`;
-  plot('c-acc', [{ type: 'bar', orientation: 'h', y: rows.map(r => MODELS[r.model][0]), x: rows.map(r => r.wape), marker: { color: rows.map(r => MODELS[r.model][1]) }, text: rows.map(r => r.wape.toFixed(3)), textposition: 'outside', cliponaxis: false }],
-    { ...LAY, showlegend: false, margin: { ...LAY.margin, l: 150, r: 50 }, xaxis: { title: 'WAPE (lower is better)', gridcolor: GRID, rangemode: 'tozero' }, yaxis: { automargin: true } });
+  const prod = rows.map(r => accOfSku(S.sku, r.model).wape);
+  plot('c-acc', [
+    { type: 'bar', orientation: 'h', name: `${S.family} (all products)`, y: rows.map(r => MODELS[r.model][0]), x: rows.map(r => r.wape), marker: { color: rows.map(r => MODELS[r.model][1]) }, text: rows.map(r => r.wape.toFixed(3)), textposition: 'inside', insidetextanchor: 'start', textfont: { color: '#fff', size: 12 }, cliponaxis: false },
+    { type: 'scatter', mode: 'markers', name: S.sku, y: rows.map(r => MODELS[r.model][0]), x: prod, marker: { symbol: 'diamond', size: 12, color: '#17212b', line: { color: '#fff', width: 1.5 } }, hovertemplate: `${S.sku}: %{x:.3f}<extra></extra>` },
+  ], { ...LAY, showlegend: true, margin: { ...LAY.margin, l: 150, r: 50 }, xaxis: { title: 'WAPE (lower is better)', gridcolor: GRID, rangemode: 'tozero' }, yaxis: { automargin: true } });
   const all = D.accuracy.slice().sort((a, b) => a.wape - b.wape);
   $('t-all').innerHTML = '<tr><th>Model</th><th>WAPE</th><th>Bias</th><th>Forecasts</th></tr>' + all.map(r => `<tr><td>${MODELS[r.model][0]}</td><td>${r.wape.toFixed(3)}</td><td>${(r.bias >= 0 ? '+' : '') + pct(r.bias)}</td><td>${int.format(r.forecasts)}</td></tr>`).join('');
 }
