@@ -4,7 +4,7 @@
 
 A manufacturer sets safety stock by rule of thumb. Some products run out and sales are lost; others tie up money on the shelf. This project builds the pieces of a data-driven replacement end to end: a data layer that joins the sales, production and stock systems, demand forecasts that are tested honestly, a stock policy that turns forecasts into orders, a production plan that respects factory hours, and monitoring that says when the model needs attention.
 
-**[Open the live dashboard](https://dmkostek.github.io/demand-forecast-planner/)** (`https://dmkostek.github.io/demand-forecast-planner/`). Pick a product family and product, compare the forecast with simpler methods, see what each stock policy does to service and stock, and read next week's order plan and the monitoring alerts.
+**[Open the live dashboard](https://dmkostek.github.io/demand-forecast-planner/)** (`https://dmkostek.github.io/demand-forecast-planner/`). Pick a product family and product, compare the forecast with simpler methods, see what each stock policy does to service and stock, and read next week's order plan and the monitoring alerts. Each section explains the idea in plain language, and a glossary at the end defines the terms, so it can be read without a data science background.
 
 The company is **fictional**. Its products, factories and numbers are simulated and describe no real business, so the results below show what the pipeline produces on invented data, not what any real company would see.
 

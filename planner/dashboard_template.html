@@ -14,7 +14,9 @@
   .eyebrow { margin:0 0 6px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--faint); }
   h1 { margin:0 0 10px; font-size:32px; line-height:1.15; letter-spacing:-.01em; }
   .lede { margin:0; max-width:840px; font-size:17px; min-height:112px; }
+  .intro { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:14px; margin:6px 0 4px; }
   .filters { margin:18px 0 4px; padding:16px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); display:grid; gap:12px; }
+  .hint { margin:0; color:var(--muted); font-size:14px; }
   .frow { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; }
   .flabel { width:78px; flex:none; font-size:12px; letter-spacing:.05em; text-transform:uppercase; color:var(--faint); }
   .chips { display:flex; flex-wrap:wrap; gap:6px; }
@@ -22,15 +24,19 @@
   .chip:hover { border-color:#b9c4cf; }
   .chip[aria-pressed="true"] { background:var(--ink); border-color:var(--ink); color:#fff; }
   .dot { width:9px; height:9px; border-radius:50%; flex:none; }
-  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); margin:20px 0 8px; }
+  .group { margin:20px 0 0; font-size:13px; font-weight:600; color:var(--muted); }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); margin:6px 0 0; }
   .kpi { padding:6px 18px 6px 0; }
-  .note { font-size:13px; line-height:1.5; color:var(--faint); max-width:78ch; margin:2px 0 0; min-height:60px; }
   .kpi .l { font-size:12px; letter-spacing:.05em; text-transform:uppercase; color:var(--faint); }
-  .kpi .v { font-size:26px; font-weight:650; letter-spacing:-.01em; }
+  .kpi .v { font-size:24px; font-weight:650; letter-spacing:-.01em; line-height:1.3; white-space:nowrap; }
+  .kpi .s { font-size:12.5px; line-height:1.4; color:var(--muted); min-height:6.3em; }
+  .note { font-size:13px; line-height:1.5; color:var(--muted); max-width:78ch; margin:8px 0 0; min-height:60px; }
   section { padding:34px 0 8px; border-top:1px solid var(--line); margin-top:26px; }
   h2 { margin:0 0 4px; font-size:21px; letter-spacing:-.005em; }
   h3 { margin:14px 0 2px; font-size:14px; }
-  .dek { margin:0 0 14px; max-width:780px; color:var(--muted); }
+  .dek { margin:0 0 12px; max-width:780px; color:var(--muted); }
+  .look { margin:0 0 14px; max-width:780px; font-size:14px; }
+  .look b { color:var(--ink); }
   .two { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr)); gap:28px; }
   .chart { width:100%; height:360px; }
   table { width:100%; border-collapse:collapse; font-size:13.5px; }
@@ -40,14 +46,20 @@
   .bad { color:var(--bad); font-weight:600; } .good { color:var(--good); font-weight:600; }
   .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin:0 0 14px; }
   .card { border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .card h3 { margin:0 0 6px; font-size:14px; }
+  .card p { margin:0; color:var(--muted); font-size:14px; }
   .card .big { font-size:28px; font-weight:650; }
   .card .sub { color:var(--muted); font-size:13px; }
   .scroll { overflow-x:auto; }
+  .gloss { display:grid; grid-template-columns:230px 1fr; gap:0 28px; margin:10px 0 0; max-width:900px; }
+  .gloss dt, .gloss dd { margin:0; padding:11px 0; border-bottom:1px solid var(--line); }
+  .gloss dt { font-weight:600; }
+  .gloss dd { color:var(--muted); font-size:14px; }
   .fallback { padding:40px 0; color:var(--muted); text-align:center; }
   footer { margin:44px 0 48px; padding-top:18px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; }
   footer a { color:var(--accent); }
   .copy { font:inherit; font-size:12px; margin-left:6px; padding:2px 9px; border:1px solid var(--line); border-radius:999px; background:#fff; cursor:pointer; }
-  @media (max-width:640px) { h1 { font-size:26px; } .lede { min-height:200px; } }
+  @media (max-width:640px) { h1 { font-size:26px; } .lede { min-height:230px; } .gloss { grid-template-columns:1fr; } .gloss dt { border-bottom:0; padding-bottom:0; } }
 </style>
 </head>
 <body>
@@ -59,68 +71,112 @@
 </header>
 <noscript><p>This dashboard needs JavaScript to draw its charts.</p></noscript>
 
+<div class="intro" id="intro"></div>
+
 <div class="filters">
+  <p class="hint">Choose a product family and a product. The numbers and charts below follow your choice.</p>
   <div class="frow"><span class="flabel">Family</span><div class="chips" id="g-family"></div></div>
   <div class="frow"><span class="flabel">Product</span><div class="chips" id="g-sku"></div></div>
   <div class="frow"><span class="flabel">Compare</span><div class="chips" id="g-compare"></div></div>
 </div>
-<div class="kpis" id="kpis"></div>
+<p class="group" id="grp-product"></p>
+<div class="kpis" id="kpis-p"></div>
+<p class="group" id="grp-family"></p>
+<div class="kpis" id="kpis-f"></div>
 <p class="note" id="kpi-note"></p>
 
 <section>
-  <h2>The forecast: what will we sell in the next four weeks?</h2>
-  <p class="dek">Every week the model forecasts total demand for the following four weeks (the time it takes to make and deliver stock). The line is the forecast, the shaded band reaches up to the 95% upper forecast, and the dark line is what actually happened. Choose a product above.</p>
+  <h2>1. What do we expect to sell?</h2>
+  <p class="dek" id="dek-forecast"></p>
+  <p class="look"><b>What to look for:</b> when the blue line follows the dark line closely, the model is doing its job. The gaps between them are the misses counted in the numbers above.</p>
   <div id="c-forecast" class="chart"></div>
+  <p class="note" id="compare-note"></p>
 </section>
 
 <section>
-  <h2>Does it beat the alternatives?</h2>
-  <p class="dek">Forecast error as WAPE: total absolute error divided by total demand, so lower is better. Every model is judged only on weeks it had not seen when it made the forecast. Bars show the selected family; the dark diamond shows the selected product.</p>
+  <h2>2. Is the model better than simple rules?</h2>
+  <p class="dek">A forecast is only worth having if it beats something simple. So the model is tested against easy rules anyone could use, such as "sell the same as last week" or "repeat last year". Every method is judged on a year of sales that the model never saw while learning, like marking an exam on questions the student has not studied.</p>
+  <p class="dek">The score is the <b>forecast miss</b>: add up how far each forecast was from what really sold, then divide by total sales. If 1,000 units sold and the forecasts were off by 200 units in total, the miss is 20%. Lower is better. (Its technical name is WAPE.)</p>
   <div class="two">
-    <div><h3 id="t-acc">Forecast error, selected family</h3><div id="c-acc" class="chart"></div></div>
-    <div><h3>All products</h3><div class="scroll"><table id="t-all"></table></div></div>
+    <div><h3 id="t-acc">Forecast miss by method</h3><div id="c-acc" class="chart"></div></div>
+    <div><h3>All products together</h3><div class="scroll"><table id="t-all"></table></div></div>
   </div>
 </section>
 
 <section>
-  <h2>What it does to stock and sales</h2>
-  <p class="dek">Each policy was replayed over the test year against the same true demand, including factory capacity. The grey line is today's rule at different amounts of safety stock; the blue line is the model's "service dial".</p>
+  <h2>3. What does it do to stock and sales?</h2>
+  <p class="dek">Every manufacturer keeps a <b>buffer</b> of extra stock in case demand is higher than expected. Too small a buffer and some customers go unserved. Too large and money sits on shelves. To compare buffer rules fairly, the whole test year was replayed on a computer: first with today's rule of thumb making the stocking decisions, then with the forecast model, both facing exactly the same real demand.</p>
+  <p class="dek">The model's forecasts come with a <b>dial</b> from cautious (50%) to very cautious (98%). Turning it up holds more stock and serves more customers. Every dial setting was tried and measured, rather than trusted.</p>
   <div class="cards" id="cards"></div>
+  <p class="look"><b>How to read the chart:</b> each dot is one way of setting the buffer. Higher means more of the customers' demand was served. Further left means less money tied up in stock. The best place to be is top left, and the blue line (the model) sits above the grey line (today's rule): for the same stock it serves more customers.</p>
   <div class="two">
     <div><div id="c-frontier" class="chart"></div></div>
     <div><div class="scroll" style="max-height:360px;overflow:auto"><table id="t-points"></table></div></div>
   </div>
+  <p class="dek" style="margin-top:12px">One thing better forecasts did not change: how efficiently the factories run. Units made per production hour stay at about 4.2 to 4.3 near today's service level, whichever rule is used.</p>
 </section>
 
 <section>
-  <h2>Next week's plan</h2>
+  <h2>4. What should we make next?</h2>
   <p class="dek" id="plan-dek"></p>
   <div class="two">
     <div><h3>Factory hours</h3><div class="scroll"><table id="t-cap"></table></div></div>
-    <div><h3 id="t-plan-title">Recommended orders</h3><div class="scroll" style="max-height:340px;overflow:auto"><table id="t-plan"></table></div></div>
+    <div><h3 id="t-plan-title">Suggested orders</h3><div class="scroll" style="max-height:340px;overflow:auto"><table id="t-plan"></table></div></div>
   </div>
 </section>
 
 <section>
-  <h2>Is the model still right?</h2>
-  <p class="dek">A deployed model is watched. Forecast accuracy over time shows whether errors are creeping up. Demand shift compares the last eight weeks with the same weeks a year earlier, relative to the year before, so ordinary seasonality does not trigger it. A model that learns from recent sales adapts fast, so its error can look fine while demand has changed a lot.</p>
+  <h2>5. Is the model still right?</h2>
+  <p class="dek">Models go out of date when the world changes, like a map after a new road is built. So the model is checked every week, in two ways. First: is the forecast miss creeping up, or are forecasts leaning too high or too low? Second: has demand itself changed? To check that, the last 8 weeks of sales are compared with the same weeks a year earlier, after allowing for how last year differed from the year before, so ordinary seasons do not set off false alarms.</p>
+  <p class="dek">In this simulation the ventilation units were given a sudden jump in demand on purpose. The second check catches it. The first check alone would not, because the model builds each forecast from recent sales, so it follows the change within weeks, even though the business has changed a lot.</p>
   <div class="two">
-    <div><h3>Forecast error over time</h3><div id="c-roll" class="chart"></div></div>
-    <div><h3>Family health</h3><div class="scroll"><table id="t-health"></table></div></div>
+    <div><h3>Forecast miss over time</h3><div id="c-roll" class="chart"></div></div>
+    <div><h3>Health of each family</h3><div class="scroll"><table id="t-health"></table></div></div>
   </div>
 </section>
 
+<section>
+  <h2>Plain-English glossary</h2>
+  <dl class="gloss">
+    <dt>Forecast</dt><dd>A prediction of how many units of a product will sell. Here it covers the next four weeks, which is how long it takes to make an order and get it to the warehouse.</dd>
+    <dt>Forecast model</dt><dd>The prediction method built for this project. It uses a machine learning technique called gradient boosting, which builds many small decision trees one after another, each one correcting the mistakes of the ones before. A single model learns from all 80 products at once.</dd>
+    <dt>Simple methods (baselines)</dt><dd>Easy rules used as a yardstick. "Same as last week" repeats the latest week's sales. "Same as last year" repeats the same weeks a year ago. The 13-week average uses the last 13 weeks. Exponential smoothing is a classic statistical method that follows a product's recent level and gives newer weeks more weight than older ones.</dd>
+    <dt>Test year</dt><dd>The final year of sales, held back while the model learned. The model is retrained every 13 weeks using only the sales that existed at that time, and each forecast uses nothing from the future. This is called a backtest.</dd>
+    <dt>Forecast miss (WAPE)</dt><dd>Total forecast error divided by total sales. A miss of 20% means that over the period the forecasts were off by an amount equal to 20% of what sold.</dd>
+    <dt>Forecasts lean (bias)</dt><dd>Whether forecasts tend to be too low or too high. If they add up to 5% less than real sales, they lean low by 5%. A large, steady lean points to a problem even when the miss looks fine.</dd>
+    <dt>High-demand estimate (upper forecast)</dt><dd>A cautious forecast of how high demand could go, used to decide how much stock to hold. The 95% setting is meant to be exceeded only 1 time in 20, but in the test year real sales stayed below it about 9 times in 10, so each setting's real results were measured instead of trusting its label.</dd>
+    <dt>Buffer stock (safety stock)</dt><dd>Extra stock held in case demand is higher than forecast. Today's rule keeps a buffer equal to a number of weeks of average sales, shown as "weeks of buffer".</dd>
+    <dt>Demand served (fill rate)</dt><dd>The share of what customers wanted that could be supplied from stock. If customers wanted 100 units and 91 were available, 91% of demand was served.</dd>
+    <dt>Margin and lost profit</dt><dd>Margin is the profit on a sale before overheads. Lost profit is the margin missed on sales that could not be made because the product was out of stock.</dd>
+    <dt>Sales against last year (demand shift)</dt><dd>How the latest 8 weeks of sales compare with the same weeks a year earlier, after allowing for last year's own change. A large jump, up or down, means the old patterns no longer hold and the model and buffers need a fresh look.</dd>
+    <dt>Factory hours</dt><dd>Each factory has a fixed number of production hours per week. When the suggested orders need more hours than exist, the plan keeps the most profitable ones first.</dd>
+    <dt>Simulated data</dt><dd>All products, factories and sales on this page are invented. They show what the method produces on made-up data, not what any real company would see.</dd>
+  </dl>
+</section>
+
 <footer>
-  All products, factories and numbers are fictional and simulated. Forecasting: scikit-learn gradient boosting and statsmodels; stock replay and production planning: a linear programme (SciPy / HiGHS). Charts: Plotly.js (MIT licence).<br>
+  Under the hood, for the technically minded: forecasts come from a gradient-boosting model (scikit-learn) compared with exponential smoothing (statsmodels); stock replay and production planning use a linear programme (SciPy / HiGHS). Charts: Plotly.js (MIT licence).<br>
   Source code: <a href="__REPO_URL__" target="_blank" rel="noopener">__REPO_URL__</a> <button class="copy" id="copy" type="button">Copy link</button>
 </footer>
 </div>
 <script>
 const D = /*__DATA__*/ null;
 const HAVE_PLOTLY = typeof Plotly !== 'undefined';
-const MODELS = { gradient_boosting: ['Gradient boosting', '#1f6fb2'], ets: ['Exponential smoothing', '#d9962b'], moving_average_13: ['13-week average', '#2a9a7a'], seasonal_naive: ['Seasonal naive', '#8c64b0'], naive: ['Naive', '#8a95a1'] };
+const MODELS = { gradient_boosting: ['Our forecast model', '#1f6fb2'], ets: ['Exponential smoothing', '#d9962b'], moving_average_13: ['13-week average', '#2a9a7a'], seasonal_naive: ['Same as last year', '#8c64b0'], naive: ['Same as last week', '#8a95a1'] };
 const FAM_COLORS = { 'Ventilation units': '#c8553d', 'Heating elements': '#1f6fb2', 'Control panels': '#2a9a7a', 'Mounting fittings': '#8a95a1' };
-const COMPARE = [['none', 'None'], ['seasonal_naive', 'Seasonal naive'], ['ets', 'Exponential smoothing'], ['moving_average_13', '13-week average']];
+const COMPARE = [['none', 'None'], ['seasonal_naive', 'Same as last year'], ['ets', 'Exponential smoothing'], ['moving_average_13', '13-week average']];
+const COMPARE_NOTE = {
+  none: 'Pick a simple method above to lay its forecasts over the chart as diamonds and see how they compare.',
+  seasonal_naive: 'Diamonds show "same as last year": the forecast is simply the sales of the same weeks a year earlier.',
+  ets: 'Diamonds show exponential smoothing: a classic statistical method that follows the product\'s recent level and gives newer weeks more weight than older ones.',
+  moving_average_13: 'Diamonds show the 13-week average: the forecast is simply the average weekly sales of the last 13 weeks.',
+};
+const ACTION_TEXT = {
+  "Demand is running well above last year's pattern: retrain and review safety stock": ["Sales are well above last year's pattern.", "Suggested: refresh the model and review buffer stock."],
+  "Demand is running well below last year's pattern: retrain and review stock levels": ["Sales are well below last year's pattern.", "Suggested: refresh the model and review stock levels."],
+  "Forecast accuracy has dropped: investigate": ["Forecast accuracy has dropped.", "Suggested: find out what changed."],
+  "No action": ["No warning signs.", ""],
+};
 const $ = id => document.getElementById(id);
 const int = new Intl.NumberFormat('en-US');
 const pct = (x, d = 1) => (x * 100).toFixed(d) + '%';
@@ -150,86 +206,111 @@ document.addEventListener('click', e => {
 $('copy').addEventListener('click', () => { try { navigator.clipboard.writeText('__REPO_URL__'); $('copy').textContent = 'Copied'; } catch (e) { $('copy').textContent = 'Select the link and copy it'; } });
 
 const accOf = (family, model) => D.accuracy_family.find(r => r.family === family && r.model === model);
+const accOfSku = (sku, model) => D.accuracy_sku.find(r => r.sku === sku && r.model === model);
 const bestBaseline = family => D.accuracy_family.filter(r => r.family === family && r.model !== 'gradient_boosting').reduce((a, b) => a.wape <= b.wape ? a : b);
 const health = f => D.health.find(r => r.family === f);
+const actionOf = h => ACTION_TEXT[h.action] || [h.action, ''];
+const fewerMore = r => r >= 0 ? `${pct(r, 0)} fewer misses` : `${pct(-r, 0)} more misses`;
+const betterWorse = r => `${pct(Math.abs(r), 0)} ${r >= 0 ? 'better' : 'worse'}`;
+const leanText = b => Math.abs(b) < 0.005 ? 'About right' : `${b < 0 ? 'Too low' : 'Too high'} by ${pct(Math.abs(b))}`;
+const leanShort = b => Math.abs(b) < 0.005 ? 'About right' : `${b < 0 ? 'Low' : 'High'} by ${pct(Math.abs(b))}`;
+const methodName = m => MODELS[m][0].toLowerCase();
+function settingLabel(p) {
+  if (p.policy === 'Gut feel') return `${p.setting_value} ${p.setting_value === 1 ? 'week' : 'weeks'} of buffer`;
+  const m = /^q(\d+)(?: x([\d.]+))?$/.exec(p.setting);
+  return m ? `Dial ${m[1]}%${m[2] ? ` plus ${Math.round((parseFloat(m[2]) - 1) * 100)}% extra` : ''}` : p.setting;
+}
+const policyName = p => p === 'Gut feel' ? "Today's rule of thumb" : 'Forecast model';
 
+function renderIntro() {
+  const h = D.headline;
+  $('intro').innerHTML =
+    `<div class="card"><h3>The problem</h3><p>A manufacturer must decide weeks ahead how much of each product to make. Too little and customers go unserved. Too much and cash sits on shelves. Today it uses a rule of thumb: keep a buffer of two weeks of average sales.</p></div>` +
+    `<div class="card"><h3>What this project does</h3><p>A forecasting model predicts each product's sales for the next four weeks. Those forecasts then decide how much to keep in stock and what to make next. It is all tested on a year of sales the model never saw.</p></div>` +
+    `<div class="card"><h3>What it found</h3><p>At the same customer service as today (${pct(h.today_fill_rate)} of demand served) it needs <b>${pct(h.inventory_saving_at_same_service)} less stock</b>. Or, with the same stock, it loses <b>${pct(h.lost_margin_reduction_at_same_stock)} less profit</b> on missed sales.</p></div>`;
+}
 function renderHeadline() {
-  const gb = accOf(S.family, 'gradient_boosting'), bb = bestBaseline(S.family), h = D.headline, hl = health(S.family);
-  let t = `${S.family}: the forecast model's error is ${gb.wape.toFixed(3)} (WAPE), ${pct(1 - gb.wape / bb.wape, 0)} lower than the best simple alternative (${MODELS[bb.model][0].toLowerCase()}, ${bb.wape.toFixed(3)}). `;
-  t += `Across the whole range, the same service as today's stock rule needs ${pct(h.inventory_saving_at_same_service)} less stock, or the same stock loses ${pct(h.lost_margin_reduction_at_same_stock)} less margin. `;
-  t += hl.alert ? `Monitoring flags this family: ${hl.action.toLowerCase()}.` : 'Monitoring shows no alert for this family.';
+  const gb = accOf(S.family, 'gradient_boosting'), bb = bestBaseline(S.family), hl = health(S.family), act = actionOf(hl);
+  let t = `${S.family}: on average our model's forecasts miss by ${pct(gb.wape)} of what really sells, against ${pct(bb.wape)} for ${methodName(bb.model)}, the best simple method here. That is ${fewerMore(1 - gb.wape / bb.wape)}. `;
+  t += hl.alert ? `Warning: ${act[0]} ${act[1]}` : 'The weekly health checks show no warning signs for this family.';
   $('headline').textContent = t;
 }
-const accOfSku = (sku, model) => D.accuracy_sku.find(r => r.sku === sku && r.model === model);
-const lowerHigher = r => pct(Math.abs(r), 0) + (r >= 0 ? ' lower' : ' higher');
+function kpiHtml(cards) { return cards.map(([l, v, s, cls]) => `<div class="kpi"><div class="l">${l}</div><div class="v ${cls || ''}">${v}</div><div class="s">${s}</div></div>`).join(''); }
 function renderKpis() {
-  const fgb = accOf(S.family, 'gradient_boosting'), fbb = bestBaseline(S.family), hl = health(S.family);
-  // the simple alternative is the method that was best for the whole family, so it is a choice that could be made in advance
+  const fgb = accOf(S.family, 'gradient_boosting'), fbb = bestBaseline(S.family), hl = health(S.family), act = actionOf(hl);
+  // the simple method is the one that was best for the whole family, so it is a choice that could be made in advance
   const pgb = accOfSku(S.sku, 'gradient_boosting'), pbb = accOfSku(S.sku, fbb.model), famN = skusOf(S.family).length;
-  const cards = [
-    [pgb.wape.toFixed(3), `${S.sku} model error (WAPE)`],
-    [pbb.wape.toFixed(3), `${S.sku} ${MODELS[fbb.model][0].toLowerCase()}`],
-    [lowerHigher(1 - pgb.wape / pbb.wape), `${S.sku} vs alternative`],
-    [fgb.wape.toFixed(3), 'Family model error'],
-    [lowerHigher(1 - fgb.wape / fbb.wape), 'Family vs best alternative'],
-    [(hl.recent_bias >= 0 ? '+' : '') + pct(hl.recent_bias), 'Family recent bias'],
-    [(hl.demand_shift >= 0 ? '+' : '') + pct(hl.demand_shift, 0), 'Family demand shift'],
-    [hl.alert ? 'Alert' : 'OK', 'Family monitoring'],
-  ];
-  $('kpis').innerHTML = cards.map(([v, l]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('');
-  $('kpi-note').textContent = `The first three figures are for ${S.sku} alone, from its ${pgb.forecasts} four-week forecasts, compared with ${MODELS[fbb.model][0].toLowerCase()}, the best simple method for ${S.family}. A single product has few forecasts, so its error moves around more than the family's (${famN} products, ${int.format(fgb.forecasts)} forecasts). The family figures do not change when you pick another product.`;
+  $('grp-product').textContent = `About ${S.sku} on its own`;
+  $('kpis-p').innerHTML = kpiHtml([
+    ['Forecast miss', pct(pgb.wape), 'How far the model\'s forecasts were off, as a share of what sold. Lower is better.'],
+    ['Simple method\'s miss', pct(pbb.wape), `${MODELS[fbb.model][0]}, the simple method that did best for ${S.family}.`],
+    ['Model vs simple', betterWorse(1 - pgb.wape / pbb.wape), 'Better means fewer misses than the simple method.'],
+  ]);
+  $('grp-family').textContent = `About the whole ${S.family} family (${famN} products)`;
+  $('kpis-f').innerHTML = kpiHtml([
+    ['Forecast miss', pct(fgb.wape), 'The same measure for all products in the family together.'],
+    ['Model vs simple', betterWorse(1 - fgb.wape / fbb.wape), `Compared with ${methodName(fbb.model)}, the best simple method here.`],
+    ['Forecasts lean', leanShort(hl.recent_bias), 'Over the last 8 weeks. A big, steady lean is a warning sign.'],
+    ['Sales against last year', (hl.demand_shift >= 0 ? '+' : '') + pct(hl.demand_shift, 0), 'Last 8 weeks against the same weeks a year ago, allowing for last year\'s own change.'],
+    ['Status', hl.alert ? 'Warning' : 'All clear', act[0] + (hl.alert ? ' ' + act[1] : ''), hl.alert ? 'bad' : 'good'],
+  ]);
+  $('kpi-note').textContent = `${S.sku} has only ${pgb.forecasts} forecasts behind its numbers, so a single product's result jumps around from product to product. The family figures rest on ${int.format(fgb.forecasts)} forecasts and are the ones to rely on. They do not change when you pick another product.`;
 }
 function renderForecast() {
+  const q95 = D.coverage.find(c => c.nominal === 0.95).achieved;
+  $('dek-forecast').textContent = `Every week, the model looks at past sales, the time of year and whether the product was out of stock, and predicts how many units will sell over the next four weeks. The blue line is that prediction. The dark line is what really sold. The light blue line is a cautious "high-demand estimate", used to decide how much buffer stock to hold; in the test year real sales stayed below it about ${Math.round(q95 * 10)} times in 10.`;
+  $('compare-note').textContent = COMPARE_NOTE[S.compare];
   const x = D.origin_dates, sku = S.sku, f = D.forecast;
   const tr = [
-    { type: 'scatter', mode: 'lines', x, y: f.mean[sku], name: 'Forecast', line: { color: '#1f6fb2', width: 2.5 } },
-    { type: 'scatter', mode: 'lines', x, y: f.q95[sku], name: 'Up to the 95% forecast', line: { color: 'rgba(31,111,178,0.35)', width: 1 }, fill: 'tonexty', fillcolor: 'rgba(31,111,178,0.13)' },
-    { type: 'scatter', mode: 'lines', x, y: D.actual[sku], name: 'What happened', line: { color: '#17212b', width: 1.8 } },
+    { type: 'scatter', mode: 'lines', x, y: f.mean[sku], name: 'Model forecast', line: { color: '#1f6fb2', width: 2.5 } },
+    { type: 'scatter', mode: 'lines', x, y: f.q95[sku], name: 'High-demand estimate', line: { color: 'rgba(31,111,178,0.35)', width: 1 }, fill: 'tonexty', fillcolor: 'rgba(31,111,178,0.13)' },
+    { type: 'scatter', mode: 'lines', x, y: D.actual[sku], name: 'What really sold', line: { color: '#17212b', width: 1.8 } },
   ];
   if (S.compare !== 'none') tr.push({ type: 'scatter', mode: 'markers', x, y: f[S.compare][sku], name: COMPARE.find(c => c[0] === S.compare)[1], marker: { size: 8, color: MODELS[S.compare][1], symbol: 'diamond' }, connectgaps: false });
-  plot('c-forecast', tr, { ...LAY, xaxis: { gridcolor: GRID, title: 'Forecast made at the end of week' }, yaxis: { title: 'Units over the next four weeks', gridcolor: GRID, rangemode: 'tozero' } });
+  plot('c-forecast', tr, { ...LAY, xaxis: { gridcolor: GRID, title: 'Week the forecast was made' }, yaxis: { title: 'Units expected over the next four weeks', gridcolor: GRID, rangemode: 'tozero' } });
 }
 function renderAccuracy() {
   const rows = D.accuracy_family.filter(r => r.family === S.family).sort((a, b) => b.wape - a.wape);
-  $('t-acc').textContent = `Forecast error, ${S.family}`;
+  $('t-acc').textContent = `Forecast miss by method, ${S.family}`;
   const prod = rows.map(r => accOfSku(S.sku, r.model).wape);
   plot('c-acc', [
-    { type: 'bar', orientation: 'h', name: `${S.family} (all products)`, y: rows.map(r => MODELS[r.model][0]), x: rows.map(r => r.wape), marker: { color: rows.map(r => MODELS[r.model][1]) }, text: rows.map(r => r.wape.toFixed(3)), textposition: 'inside', insidetextanchor: 'start', textfont: { color: '#fff', size: 12 }, cliponaxis: false },
-    { type: 'scatter', mode: 'markers', name: S.sku, y: rows.map(r => MODELS[r.model][0]), x: prod, marker: { symbol: 'diamond', size: 12, color: '#17212b', line: { color: '#fff', width: 1.5 } }, hovertemplate: `${S.sku}: %{x:.3f}<extra></extra>` },
-  ], { ...LAY, showlegend: true, margin: { ...LAY.margin, l: 150, r: 50 }, xaxis: { title: 'WAPE (lower is better)', gridcolor: GRID, rangemode: 'tozero' }, yaxis: { automargin: true } });
+    { type: 'bar', orientation: 'h', name: `${S.family} (all products)`, y: rows.map(r => MODELS[r.model][0]), x: rows.map(r => r.wape), marker: { color: rows.map(r => MODELS[r.model][1]) }, text: rows.map(r => pct(r.wape)), textposition: 'inside', insidetextanchor: 'start', textfont: { color: '#fff', size: 12 }, cliponaxis: false },
+    { type: 'scatter', mode: 'markers', name: S.sku, y: rows.map(r => MODELS[r.model][0]), x: prod, marker: { symbol: 'diamond', size: 12, color: '#17212b', line: { color: '#fff', width: 1.5 } }, hovertemplate: `${S.sku}: %{x:.1%}<extra></extra>` },
+  ], { ...LAY, showlegend: true, margin: { ...LAY.margin, l: 150, r: 50 }, xaxis: { title: 'Forecast miss, share of sales (lower is better)', tickformat: '.0%', gridcolor: GRID, rangemode: 'tozero' }, yaxis: { automargin: true } });
   const all = D.accuracy.slice().sort((a, b) => a.wape - b.wape);
-  $('t-all').innerHTML = '<tr><th>Model</th><th>WAPE</th><th>Bias</th><th>Forecasts</th></tr>' + all.map(r => `<tr><td>${MODELS[r.model][0]}</td><td>${r.wape.toFixed(3)}</td><td>${(r.bias >= 0 ? '+' : '') + pct(r.bias)}</td><td>${int.format(r.forecasts)}</td></tr>`).join('');
+  $('t-all').innerHTML = '<tr><th>Method</th><th>Forecast miss</th><th>Forecasts lean</th><th>Forecasts judged</th></tr>' + all.map(r => `<tr><td>${MODELS[r.model][0]}</td><td>${pct(r.wape)}</td><td>${leanText(r.bias)}</td><td>${int.format(r.forecasts)}</td></tr>`).join('');
 }
 function renderPolicies() {
   const h = D.headline, g = D.points.filter(p => p.policy === 'Gut feel'), m = D.points.filter(p => p.policy === 'Forecast model');
-  $('cards').innerHTML = `<div class="card"><div class="sub">Same service as today (${pct(h.today_fill_rate)} of demand served)</div><div class="big good">${pct(h.inventory_saving_at_same_service)} less stock</div><div class="sub">${eur(h.model_inventory_at_same_service)} instead of ${eur(h.today_inventory_value)} on average</div></div>` +
-    `<div class="card"><div class="sub">Same stock as today (${eur(h.today_inventory_value)})</div><div class="big good">${pct(h.lost_margin_reduction_at_same_stock)} less lost margin</div><div class="sub">service rises to ${pct(h.model_fill_rate_at_same_stock)} from ${pct(h.today_fill_rate)}</div></div>`;
+  $('cards').innerHTML = `<div class="card"><div class="sub">Same customer service as today (${pct(h.today_fill_rate)} of demand served)</div><div class="big good">${pct(h.inventory_saving_at_same_service)} less stock</div><div class="sub">${eur(h.model_inventory_at_same_service)} held on average instead of ${eur(h.today_inventory_value)}</div></div>` +
+    `<div class="card"><div class="sub">Same amount of stock as today (${eur(h.today_inventory_value)})</div><div class="big good">${pct(h.lost_margin_reduction_at_same_stock)} less lost profit</div><div class="sub">Customers served rises to ${pct(h.model_fill_rate_at_same_stock)}, from ${pct(h.today_fill_rate)}</div></div>`;
   const today = g.find(p => p.setting_value === 2);
   plot('c-frontier', [
-    { type: 'scatter', mode: 'lines+markers', x: g.map(p => p.avg_inventory_value / 1000), y: g.map(p => p.fill_rate), name: "Today's rule", line: { color: '#8a95a1' }, text: g.map(p => p.setting), hoverinfo: 'text+y' },
-    { type: 'scatter', mode: 'lines+markers', x: m.map(p => p.avg_inventory_value / 1000), y: m.map(p => p.fill_rate), name: 'Forecast model', line: { color: '#1f6fb2', width: 2.5 }, text: m.map(p => p.setting), hoverinfo: 'text+y' },
-    { type: 'scatter', mode: 'markers+text', x: [today.avg_inventory_value / 1000], y: [today.fill_rate], name: 'Today', marker: { symbol: 'diamond', size: 13, color: '#c8553d' }, text: ['Today'], textposition: 'bottom right' },
-  ], { ...LAY, xaxis: { title: 'Average stock value (thousand EUR)', gridcolor: GRID }, yaxis: { title: 'Share of demand served', tickformat: '.0%', gridcolor: GRID } });
-  $('t-points').innerHTML = '<tr><th>Policy</th><th>Setting</th><th>Fill rate</th><th>Lost margin</th><th>Stock value</th></tr>' + D.points.map(p => `<tr><td>${p.policy}</td><td>${p.setting}</td><td>${pct(p.fill_rate)}</td><td>${eur(p.lost_margin)}</td><td>${eur(p.avg_inventory_value)}</td></tr>`).join('');
+    { type: 'scatter', mode: 'lines+markers', x: g.map(p => p.avg_inventory_value / 1000), y: g.map(p => p.fill_rate), name: "Today's rule of thumb", line: { color: '#8a95a1' }, text: g.map(settingLabel), hoverinfo: 'text+y' },
+    { type: 'scatter', mode: 'lines+markers', x: m.map(p => p.avg_inventory_value / 1000), y: m.map(p => p.fill_rate), name: 'Forecast model', line: { color: '#1f6fb2', width: 2.5 }, text: m.map(settingLabel), hoverinfo: 'text+y' },
+    { type: 'scatter', mode: 'markers+text', x: [today.avg_inventory_value / 1000], y: [today.fill_rate], name: 'Where the company is today', marker: { symbol: 'diamond', size: 13, color: '#c8553d' }, text: ['Today'], textposition: 'bottom right' },
+  ], { ...LAY, xaxis: { title: 'Average stock held (thousand EUR)', gridcolor: GRID }, yaxis: { title: 'Share of customer demand served', tickformat: '.0%', gridcolor: GRID } });
+  $('t-points').innerHTML = '<tr><th>Rule</th><th>Setting</th><th>Demand served</th><th>Profit lost</th><th>Avg. stock held</th></tr>' + D.points.map(p => `<tr><td>${policyName(p.policy)}</td><td>${settingLabel(p)}</td><td>${pct(p.fill_rate)}</td><td>${eur(p.lost_margin)}</td><td>${eur(p.avg_inventory_value)}</td></tr>`).join('');
 }
 function renderPlan() {
-  $('plan-dek').textContent = `Scoring job output for the model saved as ${D.card.version} (trained through week ${D.card.trained_through_week}, ${D.card.trained_through_date}). Order-up-to levels use the 90% upper forecast, stock on hand and on order is subtracted, and the orders are fitted into each factory's hours.`;
-  $('t-cap').innerHTML = '<tr><th>Factory</th><th>Hours planned</th><th>Capacity</th><th>Used</th><th>Units</th></tr>' + D.capacity.map(c => `<tr><td>${c.factory}</td><td>${c.hours_planned.toFixed(0)}</td><td>${c.capacity_hours.toFixed(0)}</td><td>${pct(c.utilisation, 0)}</td><td>${int.format(c.units)}</td></tr>`).join('');
+  $('plan-dek').textContent = `Each week the model's forecasts are turned into a to-do list. For every product, the system works out how much stock there should be (the high-demand estimate for the next four weeks), subtracts what is already in the warehouse and already on order, and what is left is the suggested order. If the factories do not have enough hours, the most profitable orders are kept first. (Model version ${D.card.version}, trained on sales up to ${new Date(D.card.trained_through_date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}.)`;
+  $('t-cap').innerHTML = '<tr><th>Factory</th><th>Hours planned</th><th>Hours available</th><th>Share used</th><th>Units</th></tr>' + D.capacity.map(c => `<tr><td>${c.factory}</td><td>${c.hours_planned.toFixed(0)}</td><td>${c.capacity_hours.toFixed(0)}</td><td>${pct(c.utilisation, 0)}</td><td>${int.format(c.units)}</td></tr>`).join('');
   const rows = D.plan.filter(p => p.family === S.family);
-  $('t-plan-title').textContent = `Recommended orders, ${S.family} (${rows.length} products)`;
-  $('t-plan').innerHTML = '<tr><th>Product</th><th>Factory</th><th>4-week forecast</th><th>On hand</th><th>On order</th><th>Order</th></tr>' + rows.map(p => `<tr><td>${p.sku}</td><td>${p.factory.replace('Factory ', '')}</td><td>${p.forecast_4wk.toFixed(0)}</td><td>${int.format(p.on_hand)}</td><td>${int.format(p.on_order)}</td><td><b>${int.format(p.recommended_order)}</b></td></tr>`).join('');
+  $('t-plan-title').textContent = `Suggested orders, ${S.family} (${rows.length} products need an order)`;
+  $('t-plan').innerHTML = '<tr><th>Product</th><th>Factory</th><th>Expected 4-week sales</th><th>In stock</th><th>Already ordered</th><th>Suggested order</th></tr>' + rows.map(p => `<tr><td>${p.sku}</td><td>${p.factory.replace('Factory ', '')}</td><td>${p.forecast_4wk.toFixed(0)}</td><td>${int.format(p.on_hand)}</td><td>${int.format(p.on_order)}</td><td><b>${int.format(p.recommended_order)}</b></td></tr>`).join('');
 }
 function renderMonitor() {
   const fams = D.families, tr = fams.map(f => { const r = D.rolling.filter(x => x.family === f); return { type: 'scatter', mode: 'lines', x: r.map(x => D.origin_dates[D.origins.indexOf(x.origin)]), y: r.map(x => x.wape), name: f, line: { color: FAM_COLORS[f], width: f === S.family ? 3.5 : 1.5 }, opacity: f === S.family ? 1 : 0.55 }; });
-  plot('c-roll', tr, { ...LAY, xaxis: { gridcolor: GRID, title: 'Forecast made at the end of week' }, yaxis: { title: 'WAPE, 8-week window', gridcolor: GRID } });
-  $('t-health').innerHTML = '<tr><th>Family</th><th>Recent WAPE</th><th>Recent bias</th><th>Demand shift</th><th>Status</th></tr>' + D.health.map(h => `<tr${h.family === S.family ? ' style="background:#f5f7f9"' : ''}><td>${h.family}</td><td>${h.recent_wape.toFixed(3)}</td><td>${(h.recent_bias >= 0 ? '+' : '') + pct(h.recent_bias)}</td><td class="${h.shift_alert ? 'bad' : ''}">${(h.demand_shift >= 0 ? '+' : '') + pct(h.demand_shift, 0)}</td><td class="${h.alert ? 'bad' : 'good'}">${h.alert ? 'Alert' : 'OK'}</td></tr>`).join('') +
-    D.health.filter(h => h.alert).map(h => `<tr><td colspan="5" style="text-align:left;color:#5a6672;white-space:normal">${h.family}: ${h.action}.</td></tr>`).join('');
+  plot('c-roll', tr, { ...LAY, xaxis: { gridcolor: GRID, title: 'Week the forecast was made' }, yaxis: { title: 'Forecast miss over the latest 8 weeks', tickformat: '.0%', gridcolor: GRID } });
+  $('t-health').innerHTML = '<tr><th>Family</th><th>Recent miss</th><th>Forecasts lean</th><th>Sales vs last year</th><th>Status</th></tr>' + D.health.map(h => `<tr${h.family === S.family ? ' style="background:#f5f7f9"' : ''}><td>${h.family}</td><td>${pct(h.recent_wape)}</td><td>${leanText(h.recent_bias)}</td><td class="${h.shift_alert ? 'bad' : ''}">${(h.demand_shift >= 0 ? '+' : '') + pct(h.demand_shift, 0)}</td><td class="${h.alert ? 'bad' : 'good'}">${h.alert ? 'Warning' : 'All clear'}</td></tr>`).join('') +
+    D.health.filter(h => h.alert).map(h => { const a = actionOf(h); return `<tr><td colspan="5" style="text-align:left;color:#5a6672;white-space:normal">${h.family}: ${a[0]} ${a[1]}</td></tr>`; }).join('');
 }
 
 function render() {
   renderHeadline(); renderKpis(); renderForecast(); renderAccuracy(); renderPlan(); renderMonitor();
 }
 drawChips();
+renderIntro();
 renderPolicies();
 render();
 </script>
