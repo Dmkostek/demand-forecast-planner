@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demand forecasting and stock planning</title>
+<script src="plotly.min.js" charset="utf-8"></script>
+<style>
+  :root { --ink:#17212b; --muted:#5a6672; --faint:#8a95a1; --line:#e3e8ed; --soft:#f5f7f9; --accent:#1f5fa8; --good:#1f8a70; --bad:#c8553d; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#fff; color:var(--ink); font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  .wrap { max-width:1180px; margin:0 auto; padding:0 24px; }
+  header { padding:36px 0 8px; }
+  .eyebrow { margin:0 0 6px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--faint); }
+  h1 { margin:0 0 10px; font-size:32px; line-height:1.15; letter-spacing:-.01em; }
+  .lede { margin:0; max-width:840px; font-size:17px; min-height:112px; }
+  .filters { margin:18px 0 4px; padding:16px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); display:grid; gap:12px; }
+  .frow { display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; }
+  .flabel { width:78px; flex:none; font-size:12px; letter-spacing:.05em; text-transform:uppercase; color:var(--faint); }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { font:inherit; font-size:13px; padding:5px 12px; border:1px solid var(--line); border-radius:999px; background:#fff; color:var(--ink); cursor:pointer; display:inline-flex; align-items:center; gap:7px; }
+  .chip:hover { border-color:#b9c4cf; }
+  .chip[aria-pressed="true"] { background:var(--ink); border-color:var(--ink); color:#fff; }
+  .dot { width:9px; height:9px; border-radius:50%; flex:none; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); margin:20px 0 8px; }
+  .kpi { padding:6px 18px 6px 0; }
+  .kpi .l { font-size:12px; letter-spacing:.05em; text-transform:uppercase; color:var(--faint); }
+  .kpi .v { font-size:26px; font-weight:650; letter-spacing:-.01em; }
+  section { padding:34px 0 8px; border-top:1px solid var(--line); margin-top:26px; }
+  h2 { margin:0 0 4px; font-size:21px; letter-spacing:-.005em; }
+  h3 { margin:14px 0 2px; font-size:14px; }
+  .dek { margin:0 0 14px; max-width:780px; color:var(--muted); }
+  .two { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,500px),1fr)); gap:28px; }
+  .chart { width:100%; height:360px; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th, td { padding:7px 10px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }
+  th { font-weight:600; color:var(--muted); font-size:12px; }
+  th:first-child, td:first-child { text-align:left; }
+  .bad { color:var(--bad); font-weight:600; } .good { color:var(--good); font-weight:600; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin:0 0 14px; }
+  .card { border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .card .big { font-size:28px; font-weight:650; }
+  .card .sub { color:var(--muted); font-size:13px; }
+  .scroll { overflow-x:auto; }
+  .fallback { padding:40px 0; color:var(--muted); text-align:center; }
+  footer { margin:44px 0 48px; padding-top:18px; border-top:1px solid var(--line); color:var(--muted); font-size:13px; }
+  footer a { color:var(--accent); }
+  .copy { font:inherit; font-size:12px; margin-left:6px; padding:2px 9px; border:1px solid var(--line); border-radius:999px; background:#fff; cursor:pointer; }
+  @media (max-width:640px) { h1 { font-size:26px; } .lede { min-height:200px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <p class="eyebrow">Simulated data &middot; fictional manufacturer</p>
+  <h1>Demand forecasting and stock planning</h1>
+  <p class="lede" id="headline"></p>
+</header>
+<noscript><p>This dashboard needs JavaScript to draw its charts.</p></noscript>
+
+<div class="filters">
+  <div class="frow"><span class="flabel">Family</span><div class="chips" id="g-family"></div></div>
+  <div class="frow"><span class="flabel">Product</span><div class="chips" id="g-sku"></div></div>
+  <div class="frow"><span class="flabel">Compare</span><div class="chips" id="g-compare"></div></div>
+</div>
+<div class="kpis" id="kpis"></div>
+
+<section>
+  <h2>The forecast: what will we sell in the next four weeks?</h2>
+  <p class="dek">Every week the model forecasts total demand for the following four weeks (the time it takes to make and deliver stock). The line is the forecast, the shaded band reaches up to the 95% upper forecast, and the dark line is what actually happened. Choose a product above.</p>
+  <div id="c-forecast" class="chart"></div>
+</section>
+
+<section>
+  <h2>Does it beat the alternatives?</h2>
+  <p class="dek">Forecast error as WAPE: total absolute error divided by total demand, so lower is better. Every model is judged only on weeks it had not seen when it made the forecast.</p>
+  <div class="two">
+    <div><h3 id="t-acc">Forecast error, selected family</h3><div id="c-acc" class="chart"></div></div>
+    <div><h3>All products</h3><div class="scroll"><table id="t-all"></table></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>What it does to stock and sales</h2>
+  <p class="dek">Each policy was replayed over the test year against the same true demand, including factory capacity. The grey line is today's rule at different amounts of safety stock; the blue line is the model's "service dial".</p>
+  <div class="cards" id="cards"></div>
+  <div class="two">
+    <div><div id="c-frontier" class="chart"></div></div>
+    <div><div class="scroll" style="max-height:360px;overflow:auto"><table id="t-points"></table></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Next week's plan</h2>
+  <p class="dek" id="plan-dek"></p>
+  <div class="two">
+    <div><h3>Factory hours</h3><div class="scroll"><table id="t-cap"></table></div></div>
+    <div><h3 id="t-plan-title">Recommended orders</h3><div class="scroll" style="max-height:340px;overflow:auto"><table id="t-plan"></table></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>Is the model still right?</h2>
+  <p class="dek">A deployed model is watched. Forecast accuracy over time shows whether errors are creeping up. Demand shift compares the last eight weeks with the same weeks a year earlier, relative to the year before, so ordinary seasonality does not trigger it. A model that learns from recent sales adapts fast, so its error can look fine while demand has changed a lot.</p>
+  <div class="two">
+    <div><h3>Forecast error over time</h3><div id="c-roll" class="chart"></div></div>
+    <div><h3>Family health</h3><div class="scroll"><table id="t-health"></table></div></div>
+  </div>
+</section>
+
+<footer>
+  All products, factories and numbers are fictional and simulated. Forecasting: scikit-learn gradient boosting and statsmodels; stock replay and production planning: a linear programme (SciPy / HiGHS). Charts: Plotly.js (MIT licence).<br>
+  Source code: <a href="__REPO_URL__" target="_blank" rel="noopener">__REPO_URL__</a> <button class="copy" id="copy" type="button">Copy link</button>
+</footer>
+</div>
+<script>
+const D = /*__DATA__*/ null;
+const HAVE_PLOTLY = typeof Plotly !== 'undefined';
+const MODELS = { gradient_boosting: ['Gradient boosting', '#1f6fb2'], ets: ['Exponential smoothing', '#d9962b'], moving_average_13: ['13-week average', '#2a9a7a'], seasonal_naive: ['Seasonal naive', '#8c64b0'], naive: ['Naive', '#8a95a1'] };
+const FAM_COLORS = { 'Ventilation units': '#c8553d', 'Heating elements': '#1f6fb2', 'Control panels': '#2a9a7a', 'Mounting fittings': '#8a95a1' };
+const COMPARE = [['none', 'None'], ['seasonal_naive', 'Seasonal naive'], ['ets', 'Exponential smoothing'], ['moving_average_13', '13-week average']];
+const $ = id => document.getElementById(id);
+const int = new Intl.NumberFormat('en-US');
+const pct = (x, d = 1) => (x * 100).toFixed(d) + '%';
+const eur = x => '€' + int.format(Math.round(x));
+const CFG = { displayModeBar: false, responsive: true };
+const FONT = { family: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif', size: 12, color: '#17212b' };
+const LAY = { margin: { t: 8, r: 24, b: 48, l: 56 }, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: FONT, legend: { orientation: 'h', y: -0.22 } };
+const GRID = '#edf0f3';
+function plot(id, traces, layout) { if (!HAVE_PLOTLY) { $(id).innerHTML = '<div class="fallback">The chart library did not load.</div>'; return; } Plotly.react(id, traces, layout, CFG); }
+
+const S = { family: 'Ventilation units', sku: null, compare: 'none' };
+const skusOf = f => D.skus.filter(s => s.family === f).map(s => s.sku);
+S.sku = skusOf(S.family)[0];
+
+function drawChips() {
+  $('g-family').innerHTML = D.families.map(f => `<button type="button" class="chip" data-g="family" data-v="${f}" aria-pressed="${S.family === f}"><span class="dot" style="background:${FAM_COLORS[f]}"></span>${f}</button>`).join('');
+  $('g-sku').innerHTML = skusOf(S.family).slice(0, 10).map(s => `<button type="button" class="chip" data-g="sku" data-v="${s}" aria-pressed="${S.sku === s}">${s}</button>`).join('');
+  $('g-compare').innerHTML = COMPARE.map(([v, l]) => `<button type="button" class="chip" data-g="compare" data-v="${v}" aria-pressed="${S.compare === v}">${l}</button>`).join('');
+}
+function syncChips() { document.querySelectorAll('.chip').forEach(b => b.setAttribute('aria-pressed', String(S[b.dataset.g] === b.dataset.v))); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const g = b.dataset.g; S[g] = b.dataset.v;
+  if (g === 'family') { S.sku = skusOf(S.family)[0]; drawChips(); } else syncChips();  // only a new family changes which products are listed
+  render();
+});
+$('copy').addEventListener('click', () => { try { navigator.clipboard.writeText('__REPO_URL__'); $('copy').textContent = 'Copied'; } catch (e) { $('copy').textContent = 'Select the link and copy it'; } });
+
+const accOf = (family, model) => D.accuracy_family.find(r => r.family === family && r.model === model);
+const bestBaseline = family => D.accuracy_family.filter(r => r.family === family && r.model !== 'gradient_boosting').reduce((a, b) => a.wape <= b.wape ? a : b);
+const health = f => D.health.find(r => r.family === f);
+
+function renderHeadline() {
+  const gb = accOf(S.family, 'gradient_boosting'), bb = bestBaseline(S.family), h = D.headline, hl = health(S.family);
+  let t = `${S.family}: the forecast model's error is ${gb.wape.toFixed(3)} (WAPE), ${pct(1 - gb.wape / bb.wape, 0)} lower than the best simple alternative (${MODELS[bb.model][0].toLowerCase()}, ${bb.wape.toFixed(3)}). `;
+  t += `Across the whole range, the same service as today's stock rule needs ${pct(h.inventory_saving_at_same_service)} less stock, or the same stock loses ${pct(h.lost_margin_reduction_at_same_stock)} less margin. `;
+  t += hl.alert ? `Monitoring flags this family: ${hl.action.toLowerCase()}.` : 'Monitoring shows no alert for this family.';
+  $('headline').textContent = t;
+}
+function renderKpis() {
+  const gb = accOf(S.family, 'gradient_boosting'), bb = bestBaseline(S.family), hl = health(S.family);
+  const cards = [[gb.wape.toFixed(3), 'Model error (WAPE)'], [bb.wape.toFixed(3), 'Best simple alternative'], [pct(1 - gb.wape / bb.wape, 0) + ' lower', 'Improvement'], [(hl.recent_bias >= 0 ? '+' : '') + pct(hl.recent_bias), 'Recent bias'], [(hl.demand_shift >= 0 ? '+' : '') + pct(hl.demand_shift, 0), 'Demand shift'], [hl.alert ? 'Alert' : 'OK', 'Monitoring']];
+  $('kpis').innerHTML = cards.map(([v, l]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('');
+}
+function renderForecast() {
+  const x = D.origin_dates, sku = S.sku, f = D.forecast;
+  const tr = [
+    { type: 'scatter', mode: 'lines', x, y: f.mean[sku], name: 'Forecast', line: { color: '#1f6fb2', width: 2.5 } },
+    { type: 'scatter', mode: 'lines', x, y: f.q95[sku], name: 'Up to the 95% forecast', line: { color: 'rgba(31,111,178,0.35)', width: 1 }, fill: 'tonexty', fillcolor: 'rgba(31,111,178,0.13)' },
+    { type: 'scatter', mode: 'lines', x, y: D.actual[sku], name: 'What happened', line: { color: '#17212b', width: 1.8 } },
+  ];
+  if (S.compare !== 'none') tr.push({ type: 'scatter', mode: 'markers', x, y: f[S.compare][sku], name: COMPARE.find(c => c[0] === S.compare)[1], marker: { size: 8, color: MODELS[S.compare][1], symbol: 'diamond' }, connectgaps: false });
+  plot('c-forecast', tr, { ...LAY, xaxis: { gridcolor: GRID, title: 'Forecast made at the end of week' }, yaxis: { title: 'Units over the next four weeks', gridcolor: GRID, rangemode: 'tozero' } });
+}
+function renderAccuracy() {
+  const rows = D.accuracy_family.filter(r => r.family === S.family).sort((a, b) => b.wape - a.wape);
+  $('t-acc').textContent = `Forecast error, ${S.family}`;
+  plot('c-acc', [{ type: 'bar', orientation: 'h', y: rows.map(r => MODELS[r.model][0]), x: rows.map(r => r.wape), marker: { color: rows.map(r => MODELS[r.model][1]) }, text: rows.map(r => r.wape.toFixed(3)), textposition: 'outside', cliponaxis: false }],
+    { ...LAY, showlegend: false, margin: { ...LAY.margin, l: 150, r: 50 }, xaxis: { title: 'WAPE (lower is better)', gridcolor: GRID, rangemode: 'tozero' }, yaxis: { automargin: true } });
+  const all = D.accuracy.slice().sort((a, b) => a.wape - b.wape);
+  $('t-all').innerHTML = '<tr><th>Model</th><th>WAPE</th><th>Bias</th><th>Forecasts</th></tr>' + all.map(r => `<tr><td>${MODELS[r.model][0]}</td><td>${r.wape.toFixed(3)}</td><td>${(r.bias >= 0 ? '+' : '') + pct(r.bias)}</td><td>${int.format(r.forecasts)}</td></tr>`).join('');
+}
+function renderPolicies() {
+  const h = D.headline, g = D.points.filter(p => p.policy === 'Gut feel'), m = D.points.filter(p => p.policy === 'Forecast model');
+  $('cards').innerHTML = `<div class="card"><div class="sub">Same service as today (${pct(h.today_fill_rate)} of demand served)</div><div class="big good">${pct(h.inventory_saving_at_same_service)} less stock</div><div class="sub">${eur(h.model_inventory_at_same_service)} instead of ${eur(h.today_inventory_value)} on average</div></div>` +
+    `<div class="card"><div class="sub">Same stock as today (${eur(h.today_inventory_value)})</div><div class="big good">${pct(h.lost_margin_reduction_at_same_stock)} less lost margin</div><div class="sub">service rises to ${pct(h.model_fill_rate_at_same_stock)} from ${pct(h.today_fill_rate)}</div></div>`;
+  const today = g.find(p => p.setting_value === 2);
+  plot('c-frontier', [
+    { type: 'scatter', mode: 'lines+markers', x: g.map(p => p.avg_inventory_value / 1000), y: g.map(p => p.fill_rate), name: "Today's rule", line: { color: '#8a95a1' }, text: g.map(p => p.setting), hoverinfo: 'text+y' },
+    { type: 'scatter', mode: 'lines+markers', x: m.map(p => p.avg_inventory_value / 1000), y: m.map(p => p.fill_rate), name: 'Forecast model', line: { color: '#1f6fb2', width: 2.5 }, text: m.map(p => p.setting), hoverinfo: 'text+y' },
+    { type: 'scatter', mode: 'markers+text', x: [today.avg_inventory_value / 1000], y: [today.fill_rate], name: 'Today', marker: { symbol: 'diamond', size: 13, color: '#c8553d' }, text: ['Today'], textposition: 'bottom right' },
+  ], { ...LAY, xaxis: { title: 'Average stock value (thousand EUR)', gridcolor: GRID }, yaxis: { title: 'Share of demand served', tickformat: '.0%', gridcolor: GRID } });
+  $('t-points').innerHTML = '<tr><th>Policy</th><th>Setting</th><th>Fill rate</th><th>Lost margin</th><th>Stock value</th></tr>' + D.points.map(p => `<tr><td>${p.policy}</td><td>${p.setting}</td><td>${pct(p.fill_rate)}</td><td>${eur(p.lost_margin)}</td><td>${eur(p.avg_inventory_value)}</td></tr>`).join('');
+}
+function renderPlan() {
+  $('plan-dek').textContent = `Scoring job output for the model saved as ${D.card.version} (trained through week ${D.card.trained_through_week}, ${D.card.trained_through_date}). Order-up-to levels use the 90% upper forecast, stock on hand and on order is subtracted, and the orders are fitted into each factory's hours.`;
+  $('t-cap').innerHTML = '<tr><th>Factory</th><th>Hours planned</th><th>Capacity</th><th>Used</th><th>Units</th></tr>' + D.capacity.map(c => `<tr><td>${c.factory}</td><td>${c.hours_planned.toFixed(0)}</td><td>${c.capacity_hours.toFixed(0)}</td><td>${pct(c.utilisation, 0)}</td><td>${int.format(c.units)}</td></tr>`).join('');
+  const rows = D.plan.filter(p => p.family === S.family);
+  $('t-plan-title').textContent = `Recommended orders, ${S.family} (${rows.length} products)`;
+  $('t-plan').innerHTML = '<tr><th>Product</th><th>Factory</th><th>4-week forecast</th><th>On hand</th><th>On order</th><th>Order</th></tr>' + rows.map(p => `<tr><td>${p.sku}</td><td>${p.factory.replace('Factory ', '')}</td><td>${p.forecast_4wk.toFixed(0)}</td><td>${int.format(p.on_hand)}</td><td>${int.format(p.on_order)}</td><td><b>${int.format(p.recommended_order)}</b></td></tr>`).join('');
+}
+function renderMonitor() {
+  const fams = D.families, tr = fams.map(f => { const r = D.rolling.filter(x => x.family === f); return { type: 'scatter', mode: 'lines', x: r.map(x => D.origin_dates[D.origins.indexOf(x.origin)]), y: r.map(x => x.wape), name: f, line: { color: FAM_COLORS[f], width: f === S.family ? 3.5 : 1.5 }, opacity: f === S.family ? 1 : 0.55 }; });
+  plot('c-roll', tr, { ...LAY, xaxis: { gridcolor: GRID, title: 'Forecast made at the end of week' }, yaxis: { title: 'WAPE, 8-week window', gridcolor: GRID } });
+  $('t-health').innerHTML = '<tr><th>Family</th><th>Recent WAPE</th><th>Recent bias</th><th>Demand shift</th><th>Status</th></tr>' + D.health.map(h => `<tr${h.family === S.family ? ' style="background:#f5f7f9"' : ''}><td>${h.family}</td><td>${h.recent_wape.toFixed(3)}</td><td>${(h.recent_bias >= 0 ? '+' : '') + pct(h.recent_bias)}</td><td class="${h.shift_alert ? 'bad' : ''}">${(h.demand_shift >= 0 ? '+' : '') + pct(h.demand_shift, 0)}</td><td class="${h.alert ? 'bad' : 'good'}">${h.alert ? 'Alert' : 'OK'}</td></tr>`).join('') +
+    D.health.filter(h => h.alert).map(h => `<tr><td colspan="5" style="text-align:left;color:#5a6672;white-space:normal">${h.family}: ${h.action}.</td></tr>`).join('');
+}
+
+function render() {
+  renderHeadline(); renderKpis(); renderForecast(); renderAccuracy(); renderPlan(); renderMonitor();
+}
+drawChips();
+renderPolicies();
+render();
+</script>
+</body>
+</html>

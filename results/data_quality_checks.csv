@@ -1,0 +1,10 @@
+check,violations
+panel_key_is_unique,0
+panel_has_every_product_in_every_week,0
+weeks_are_contiguous,0
+every_sales_code_resolves_to_a_product,0
+no_sale_lost_or_invented_in_cleaning,0
+units_and_stock_are_non_negative,0
+production_stays_within_factory_capacity,0
+stock_balance_identity_holds,0
+revenue_is_consistent_with_units,0

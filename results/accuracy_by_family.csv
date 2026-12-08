@@ -1,0 +1,21 @@
+family,model,wape,bias,forecasts
+Control panels,ets,0.2464,-0.0132,240.0000
+Control panels,gradient_boosting,0.2111,-0.0124,240.0000
+Control panels,moving_average_13,0.2465,-0.0150,240.0000
+Control panels,naive,0.4478,-0.0517,240.0000
+Control panels,seasonal_naive,0.2843,-0.1280,240.0000
+Heating elements,ets,0.3263,0.0243,240.0000
+Heating elements,gradient_boosting,0.2147,-0.0132,240.0000
+Heating elements,moving_average_13,0.3346,0.0269,240.0000
+Heating elements,naive,0.5790,0.0316,240.0000
+Heating elements,seasonal_naive,0.2649,-0.0299,240.0000
+Mounting fittings,ets,0.2015,-0.0061,240.0000
+Mounting fittings,gradient_boosting,0.1861,-0.0046,240.0000
+Mounting fittings,moving_average_13,0.2181,-0.0000,240.0000
+Mounting fittings,naive,0.3970,0.0092,240.0000
+Mounting fittings,seasonal_naive,0.2563,-0.0062,240.0000
+Ventilation units,ets,0.2323,-0.0768,240.0000
+Ventilation units,gradient_boosting,0.2019,-0.0746,240.0000
+Ventilation units,moving_average_13,0.2383,-0.0598,240.0000
+Ventilation units,naive,0.4399,-0.0082,240.0000
+Ventilation units,seasonal_naive,0.2725,-0.1218,240.0000

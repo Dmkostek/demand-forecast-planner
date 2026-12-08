@@ -1,0 +1,5 @@
+family,reference_wape,recent_wape,recent_bias,yoy_now,yoy_before,demand_shift,wape_ratio,accuracy_alert,shift_alert,alert,action
+Control panels,0.2153,0.2448,0.0729,-0.0064,0.1013,-0.0978,1.1370,False,False,False,No action
+Heating elements,0.2288,0.1532,-0.0010,0.0268,-0.0209,0.0487,0.6695,False,False,False,No action
+Mounting fittings,0.1788,0.2299,0.1112,-0.0343,-0.0913,0.0627,1.2859,False,False,False,No action
+Ventilation units,0.1894,0.2344,-0.0586,0.4194,-0.0026,0.4231,1.2375,False,True,True,Demand is running well above last year's pattern: retrain and review safety stock

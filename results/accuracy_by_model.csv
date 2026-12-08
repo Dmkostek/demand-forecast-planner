@@ -1,0 +1,6 @@
+model,wape,bias,forecasts
+ets,0.2209,-0.0148,960.0000
+gradient_boosting,0.1930,-0.0168,960.0000
+moving_average_13,0.2340,-0.0079,960.0000
+naive,0.4239,0.0043,960.0000
+seasonal_naive,0.2616,-0.0348,960.0000

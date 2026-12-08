@@ -1,0 +1,51 @@
+{
+  "products": 80,
+  "weeks": 156,
+  "test_origins": 52,
+  "accuracy_wape": {
+    "ets": 0.2209,
+    "gradient_boosting": 0.193,
+    "moving_average_13": 0.234,
+    "naive": 0.4239,
+    "seasonal_naive": 0.2616
+  },
+  "gradient_boosting_vs_best_baseline": -0.12664592222205395,
+  "quantile_coverage": {
+    "q50": 0.4557,
+    "q70": 0.6354,
+    "q80": 0.7245,
+    "q90": 0.8383,
+    "q95": 0.9016,
+    "q98": 0.9521
+  },
+  "policy_headline": {
+    "today_fill_rate": 0.9143860051474149,
+    "today_inventory_value": 405675.49769230775,
+    "today_lost_margin": 1014862.0799999998,
+    "model_inventory_at_same_service": 362955.0105027586,
+    "inventory_saving_at_same_service": 0.10530704327119922,
+    "model_fill_rate_at_same_stock": 0.9210527837478787,
+    "model_lost_margin_at_same_stock": 929875.9621582592,
+    "lost_margin_reduction_at_same_stock": 0.08374154431086889
+  },
+  "monitoring": {
+    "Control panels": {
+      "demand_shift": -0.0978,
+      "alert": false
+    },
+    "Heating elements": {
+      "demand_shift": 0.0487,
+      "alert": false
+    },
+    "Mounting fittings": {
+      "demand_shift": 0.0627,
+      "alert": false
+    },
+    "Ventilation units": {
+      "demand_shift": 0.4231,
+      "alert": true
+    }
+  },
+  "model_version": "week143-a46069d0d666",
+  "data_quality_checks": 9
+}
